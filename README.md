@@ -1,27 +1,39 @@
-# 🤖 AI FAQ Chatbot – CodeAlpha Internship Project
+# 🤖 FAQ Chatbot – CodeAlpha Internship Task 2
 
-This project is an AI-based FAQ Chatbot developed as part of the **CodeAlpha Artificial Intelligence Internship**.  
-The chatbot answers user questions related to **Artificial Intelligence concepts** and **CodeAlpha internship details** using Natural Language Processing.
+This project is an AI-based FAQ Chatbot developed as part of **CodeAlpha Internship – Task 2**.  
+It answers frequently asked questions using NLP techniques and provides a chat-style interface.
 
 ---
 
-## 📌 Features
-- Conversational chatbot interface
+## 🧠 Features
+- FAQ-based chatbot
+- Natural Language Processing using TF-IDF
 - Chat history (conversation style)
-- Confidence score for each response
-- Predefined FAQ dataset
-- Interactive UI built with Streamlit
+- Multiple FAQ options
+- Simple and interactive UI using Streamlit
 
 ---
 
 ## 🛠️ Technologies Used
 - Python
-- Natural Language Processing (NLTK)
-- TF-IDF Vectorization
-- Cosine Similarity
-- Streamlit (UI)
-- Pandas & Scikit-learn
+- Streamlit
+- Pandas
+- Scikit-learn (TF-IDF & Cosine Similarity)
 
 ---
 
 ## 📂 Project Structure
+faq-chatbot/
+├── app.py
+├── requirements.txt
+├── faq_data.json
+├── nlp_processor.py
+├── similarity_matcher.py
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│      └── chat.js
+│ 
+└── templates/
+    └── index.html

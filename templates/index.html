@@ -3,153 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ Chatbot - Your Assistant</title>
+    <title>Smart FAQ Assistant | Internship Project</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
+    <!-- Main Container -->
+    <div class="app-container">
+        
         <!-- Header -->
-        <header class="header">
-            <div class="header-content">
+        <header class="app-header">
+            <div class="header-left">
                 <div class="logo">
                     <i class="fas fa-robot"></i>
-                    <h1>FAQ Assistant</h1>
+                    <span>FAQ AI</span>
                 </div>
-                <div class="status">
-                    <span class="status-indicator"></span>
-                    <span>Online</span>
+                <div class="title">
+                    <h1>Smart Assistant</h1>
+                    <p class="tagline">Your Intelligent FAQ Companion</p>
                 </div>
             </div>
-            <p class="subtitle">Ask me anything about our services!</p>
-        </header>
-
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- FAQ Categories Sidebar -->
-            <aside class="sidebar">
-                <h3><i class="fas fa-tags"></i> Categories</h3>
-                <div class="categories">
-                    {% for category in categories %}
-                    <button class="category-btn" data-category="{{ category }}">
-                        <i class="fas fa-folder"></i> {{ category }}
+            <div class="header-right">
+                <div class="status">
+                    <span class="status-dot active"></span>
+                    <span class="status-text" id="statusText">Online</span>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" id="themeToggle" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
                     </button>
-                    {% endfor %}
-                </div>
-                
-                <h3><i class="fas fa-star"></i> Popular Questions</h3>
-                <div class="quick-questions">
-                    <button class="quick-question">What are your opening hours?</button>
-                    <button class="quick-question">How can I contact support?</button>
-                    <button class="quick-question">What is your return policy?</button>
-                    <button class="quick-question">How do I track my order?</button>
-                </div>
-            </aside>
-
-            <!-- Chat Interface -->
-            <div class="chat-container">
-                <div class="chat-header">
-                    <div class="chat-info">
-                        <div class="bot-avatar">
-                            <i class="fas fa-robot"></i>
-                        </div>
-                        <div>
-                            <h3>FAQ Bot</h3>
-                            <p class="bot-description">Your personal assistant for frequently asked questions</p>
-                        </div>
-                    </div>
-                    <button class="clear-chat" title="Clear conversation">
+                    <button class="control-btn" id="clearBtn" title="Clear Chat">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
+            </div>
+        </header>
 
-                <!-- Chat Messages Area -->
-                <div class="chat-messages" id="chatMessages">
-                    <!-- Welcome message -->
-                    <div class="message bot-message">
-                        <div class="message-content">
-                            <p>Hello! 👋 I'm your FAQ assistant. I can help you with questions about our services, policies, and more. Try asking me something!</p>
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Left Panel: Categories -->
+            <aside class="sidebar categories-sidebar">
+                <div class="sidebar-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-filter"></i>
+                        <span>Categories</span>
+                        <span class="badge" id="categoryCount">8</span>
+                    </h3>
+                    <div class="categories-list" id="categoriesList">
+                        <!-- Categories load here -->
+                        <div class="category-item active" data-category="all">
+                            <i class="fas fa-th-large"></i>
+                            <span>All Questions</span>
                         </div>
-                        <div class="message-time">Now</div>
                     </div>
-                    
-                    <div class="message bot-message">
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-bolt"></i>
+                        <span>Quick Questions</span>
+                    </h3>
+                    <div class="quick-questions">
+                        <button class="quick-btn" data-question="What are your opening hours?">
+                            <i class="fas fa-clock"></i>
+                            <span>Opening Hours</span>
+                        </button>
+                        <button class="quick-btn" data-question="How can I contact support?">
+                            <i class="fas fa-headset"></i>
+                            <span>Contact Support</span>
+                        </button>
+                        <button class="quick-btn" data-question="What is your return policy?">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Return Policy</span>
+                        </button>
+                        <button class="quick-btn" data-question="How do I track my order?">
+                            <i class="fas fa-truck"></i>
+                            <span>Track Order</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Panel: Chat -->
+            <section class="chat-section">
+                <div class="chat-header">
+                    <div class="chat-info">
+                        <div class="bot-avatar">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div>
+                            <h3>AI Assistant</h3>
+                            <p class="bot-status" id="timeGreeting">Good morning! How can I help?</p>
+                        </div>
+                    </div>
+                    <div class="chat-stats">
+                        <span class="stat">
+                            <i class="fas fa-database"></i>
+                            <span id="faqCount">10</span> FAQs
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Messages Container -->
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Welcome Message -->
+                    <div class="message bot">
                         <div class="message-content">
-                            <p><strong>Quick Start:</strong></p>
-                            <div class="suggestions">
-                                <button class="suggestion-btn">What are opening hours?</button>
-                                <button class="suggestion-btn">How to contact support?</button>
-                                <button class="suggestion-btn">Return policy details</button>
+                            <div class="message-text">
+                                <p id="welcomeMessage">Hello! 👋 I'm your FAQ assistant powered by AI. I can answer questions about our services, policies, products, and more. Try asking me anything!</p>
+                            </div>
+                            <div class="message-footer">
+                                <span class="time">Just now</span>
+                                <span class="confidence">100%</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Typing Indicator (Hidden by default) -->
+                <!-- Typing Indicator -->
                 <div class="typing-indicator" id="typingIndicator">
                     <div class="typing-dots">
                         <span></span>
                         <span></span>
                         <span></span>
                     </div>
-                    <span>FAQ Bot is typing...</span>
+                    <span>AI Assistant is thinking...</span>
                 </div>
 
-                <!-- Chat Input Area -->
-                <div class="chat-input-area">
-                    <div class="input-container">
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-wrapper">
                         <input type="text" 
-                               id="messageInput" 
-                               placeholder="Type your question here..." 
-                               autocomplete="off">
-                        <div class="input-actions">
-                            <button class="action-btn" title="Send message" id="sendButton">
-                                <i class="fas fa-paper-plane"></i>
-                            </button>
-                            <button class="action-btn" title="Voice input" id="voiceButton">
+                               id="messageInput"
+                               placeholder="Ask me anything... (Press Enter to send)"
+                               autocomplete="off"
+                               autofocus>
+                        <div class="input-buttons">
+                            <button class="input-btn" id="voiceBtn" title="Voice Input">
                                 <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="input-btn send-btn" id="sendBtn" title="Send">
+                                <i class="fas fa-paper-plane"></i>
                             </button>
                         </div>
                     </div>
                     <div class="input-hint">
                         <i class="fas fa-lightbulb"></i>
-                        Try asking about shipping, payments, or account settings
+                        <span>Try asking about shipping, payments, or account settings</span>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- FAQ List Sidebar -->
-            <aside class="faq-sidebar">
-                <h3><i class="fas fa-question-circle"></i> All FAQs</h3>
-                <div class="faq-list" id="faqList">
-                    <!-- FAQs will be loaded here -->
+            <!-- Right Panel: FAQs -->
+            <aside class="sidebar faq-sidebar">
+                <div class="sidebar-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-question-circle"></i>
+                        <span>FAQ Database</span>
+                        <span class="badge" id="totalFaqs">10</span>
+                    </h3>
+                    
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" 
+                               id="faqSearch" 
+                               placeholder="Search FAQs...">
+                    </div>
+
+                    <div class="faq-list-container">
+                        <div class="faq-list" id="faqList">
+                            <!-- FAQs load here -->
+                            <div class="loading-faqs">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Loading FAQs...</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </aside>
-        </div>
+        </main>
 
         <!-- Footer -->
-        <footer class="footer">
-            <p>Powered by NLP & Cosine Similarity | Confidence scores shown for transparency</p>
-            <div class="footer-links">
-                <a href="#" id="viewSource">View Source Code</a>
-                <a href="#" id="toggleTheme">Toggle Dark Mode</a>
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <p class="tech-info">
+                        <i class="fas fa-brain"></i>
+                        Powered by NLP & Cosine Similarity
+                    </p>
+                </div>
+                <div class="footer-right">
+                    <button class="footer-btn" id="helpBtn">
+                        <i class="fas fa-question-circle"></i>
+                        Help
+                    </button>
+                    <button class="footer-btn" id="statsBtn">
+                        <i class="fas fa-chart-bar"></i>
+                        Stats
+                    </button>
+                    <button class="footer-btn" id="reportBtn">
+                        <i class="fas fa-bug"></i>
+                        Report
+                    </button>
+                </div>
             </div>
         </footer>
     </div>
 
-    <!-- Confidence Score Modal -->
-    <div class="modal" id="confidenceModal">
-        <div class="modal-content">
-            <h3>Match Confidence</h3>
-            <div class="confidence-meter">
-                <div class="confidence-fill" id="confidenceFill"></div>
-            </div>
-            <p id="confidenceText">Your question was matched with 85% confidence</p>
-            <button class="modal-close" id="closeModal">Got it!</button>
-        </div>
-    </div>
-
-    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
