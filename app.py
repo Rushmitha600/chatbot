@@ -1,45 +1,72 @@
-import streamlit as st
-from chatbot import get_response
+from flask import Flask, render_template, request, jsonify, session
+from datetime import datetime
+import json
+from similarity_matcher import FAQMatcher
+import os
 
-st.set_page_config(
-    page_title="AI FAQ Chatbot",
-    page_icon="🤖",
-    layout="centered"
-)
+app = Flask(__name__)
+app.secret_key = 'your-secret-key-here'  # Change this in production
 
-st.title("🤖 AI FAQ Chatbot")
-st.write("Ask questions about Artificial Intelligence & CodeAlpha Internship")
+# Initialize FAQ matcher
+matcher = FAQMatcher()
 
-# Initialize chat history
-if "chat_history" not in st.session_state:
-    st.session_state.chat_history = []
+@app.route('/')
+def home():
+    """Render the main chat interface"""
+    categories = matcher.processor.get_all_categories()
+    return render_template('index.html', categories=categories)
 
-# Sidebar
-st.sidebar.title("⚙️ Options")
-if st.sidebar.button("🧹 Clear Chat"):
-    st.session_state.chat_history = []
+@app.route('/chat', methods=['POST'])
+def chat():
+    """Handle chat messages"""
+    try:
+        data = request.get_json()
+        user_message = data.get('message', '').strip()
+        
+        if not user_message:
+            return jsonify({'error': 'Empty message'}), 400
+        
+        # Get best matching answer
+        result = matcher.find_best_match(user_message)
+        
+        # Prepare response
+        response = {
+            'user_message': user_message,
+            'bot_response': result['answer'],
+            'matched_question': result['question'],
+            'confidence': result['score'],
+            'category': result['category'],
+            'timestamp': datetime.now().strftime('%H:%M'),
+            'is_fallback': result['id'] == -1
+        }
+        
+        return jsonify(response)
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
-# User input
-user_input = st.text_input(
-    "💬 Type your question:",
-    placeholder="Ask something about AI ..."
-)
+@app.route('/faqs', methods=['GET'])
+def get_faqs():
+    """Get all FAQs for display"""
+    faqs = matcher.processor.faqs
+    return jsonify({'faqs': faqs})
 
-# Process input
-if user_input:
-    response = get_response(user_input)
-    st.session_state.chat_history.append({
-        "user": user_input,
-        "bot": response
-    })
+@app.route('/suggest', methods=['POST'])
+def get_suggestions():
+    """Get suggested questions based on query"""
+    data = request.get_json()
+    query = data.get('query', '')
+    
+    if len(query) < 2:
+        return jsonify({'suggestions': []})
+    
+    # Find matching questions
+    suggestions = []
+    for faq in matcher.processor.faqs:
+        if query.lower() in faq['question'].lower():
+            suggestions.append(faq['question'])
+    
+    return jsonify({'suggestions': suggestions[:5]})  # Return top 5
 
-# Display chat history
-for chat in st.session_state.chat_history:
-    st.markdown(
-        f"""
-        **🧑 You:** {chat['user']}
-
-        **🤖 Bot:** {chat['bot']}
-        ---
-        """
-    )
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
