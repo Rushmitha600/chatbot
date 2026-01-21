@@ -356,6 +356,12 @@ body {
     flex-direction: column;
     background: var(--bg-secondary);
 }
+.chat-section {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
 
 .chat-header {
     padding: 20px 30px;
@@ -436,6 +442,7 @@ body {
 /* MESSAGES CONTAINER */
 .messages-container {
     flex: 1;
+    min-height: 0;   /* 🔥 VERY IMPORTANT */
     padding: 30px;
     overflow-y: auto;
     background: var(--bg-primary);
@@ -443,6 +450,7 @@ body {
     flex-direction: column;
     gap: 25px;
 }
+
 
 /* MESSAGES */
 .message {
@@ -623,6 +631,9 @@ body {
     background: var(--bg-card);
     border-top: 1px solid var(--border-light);
     box-shadow: var(--shadow-sm);
+     position: sticky;
+    bottom: 0;
+    z-index: 10;
 }
 
 .input-wrapper {
@@ -878,8 +889,9 @@ body {
 /* RESPONSIVE */
 @media (max-width: 1200px) {
     .main-content {
-        grid-template-columns: 250px 1fr 300px;
-    }
+    min-height: 0;
+}
+
 }
 
 @media (max-width: 992px) {
